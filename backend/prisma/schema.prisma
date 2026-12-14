@@ -25,6 +25,7 @@ model User {
   instructorReviewResponses Review[]       @relation("InstructorReviewResponses")
   reviewModeratedBy         Review[]       @relation("ReviewModeratedBy")
   auditLogs                 AuditLog[]
+  learningActivities        LearningActivity[]
 }
 
 model Course {
@@ -226,6 +227,19 @@ enum CourseStatus {
   approved
   rejected
 }
+
+model LearningActivity {
+  id          String               @id @default(cuid())
+  userId      String
+  activityData DataTime            @db.Data
+  createdAt   DataTime             @default(now())
+
+  user User? @relation(fields: [userId, references: [id], onDelete: Cascade)
+
+  @@unique([userId, activityDate])
+  @@index([userId, activityDate])
+}
+
 model Notification {
   id          String               @id @default(cuid())
   userId      String?
