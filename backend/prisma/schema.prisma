@@ -12,7 +12,8 @@ model User {
   email     String     @unique
   password  String
   role      Role       @default(user)
-  createdAt DateTime   @default(now())
+  createdAt DateTi
+me   @default(now())
   updatedAt DateTime   @updatedAt
   status    UserStatus @default(pending)
   avatar    String?
@@ -231,8 +232,8 @@ enum CourseStatus {
 model LearningActivity {
   id          String               @id @default(cuid())
   userId      String
-  activityData DataTime            @db.Data
-  createdAt   DataTime             @default(now())
+  activityDate DateTime            @db.Data
+  createdAt   DateTime             @default(now())
 
   user User? @relation(fields: [userId, references: [id], onDelete: Cascade)
 
