@@ -4,6 +4,7 @@
   "main": "server.js",
   "scripts": {
     "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy",
     "postinstall": "prisma generate",
     "start": "node server.js",
     "dev": "node server.js",
