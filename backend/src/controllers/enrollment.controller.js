@@ -171,8 +171,24 @@ exports.completeLesson = async (req, res, next) => {
           status: newProgress === 100 ? 'completed' : 'active'
         }
       });
-    }
-
+    // Record daily learning activity
+      const activityDate = new Date();
+      activityDate.setUTCHours(0, 0, 0, 0);
+      await
+  prisma.learningActivity.upsert({
+         where: {
+            userId_activityDate: {
+              userId,
+              activityDate,
+              },
+            },
+            update: {},
+            create: {
+              userId,
+              activityDate,
+            },
+          });
+        }
     res.status(200).json({ success: true, data: {} });
   } catch (error) {
     next(error);
@@ -285,7 +301,6 @@ exports.updateEnrollmentMentor = async (req, res, next) => {
   }
 };
 ```js
-const notificationService = require("../services/notification.service");
 // ...
 await notificationService.createNotification({
   userId: course.instructorId,
@@ -373,7 +388,7 @@ exports.syncProgress = async (req, res, next) => {
     if (
       lastWatchedLessonId || (completedLessonIds && completedLessonIds.length > 0)) {
         const activityDate = new Date();
-        activityDate.setHours(0, 0, 0, 0);
+        activityDate.setUTCHours(0, 0, 0, 0);
 
         await
       prisma.learningActivity.upsert({
@@ -383,7 +398,7 @@ exports.syncProgress = async (req, res, next) => {
                 activityDate,
              },
           };
-          upadte: {},
+          update: {},
           create: {
             userId,
             activityDate,
