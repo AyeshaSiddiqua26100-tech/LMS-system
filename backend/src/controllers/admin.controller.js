@@ -932,6 +932,10 @@ exports.getAdminUsers = async (req, res, next) => {
               course: { select: { id: true, title: true, price: true } },
             },
           },
+        learningActivities: {
+          select: {
+            activityDate: true,
+          },
         },
       }),
       prisma.user.count({ where }),
@@ -946,6 +950,42 @@ exports.getAdminUsers = async (req, res, next) => {
       const certificates = u.enrollments.filter(
         (e) => e.certificateApproved,
       ).length;
+      // Calculate actual learning streak
+      const activityDates = [
+        ...new Set(
+      u.learningActivities.map((activity) => new
+      Date(activity.activityDate).toISOString().slice(0, 10),
+          ),
+        ),
+      ].sort((a, b) => b.localeCompare(a));
+
+      const today = new Date();
+      const todaykey = Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate(),
+      );
+      let streak = 0;
+      if (activityDates.length > 0) {
+        const latestDate = Date.parse(activityDates[0] + "T00:00:00Z");
+        const daysSinceActivity = Math.floor(
+          (todaykey - latestDate) / 86400000,
+        );
+        if (daysSinceActivity >= 0 && daysSinceActivity <= 1) {
+           let previousDate = null;
+           for (const date of activityDates) {
+             const currentDate = Date.parse(date + "T00:00:00Z");
+             if (previousDate === null) { 
+               streak = 1;
+             } else if (previousDate - currentDate === 86400000) {
+               streak++;
+             } else {
+               break;
+             }
+             previousDate = currentDate;
+            }
+         }
+      }
       const avgProgress =
         u.enrollments.length > 0
           ? Math.round(
@@ -966,6 +1006,7 @@ exports.getAdminUsers = async (req, res, next) => {
         mentorName: activeEnrollment?.mentor || null,
         progress: avgProgress,
         certificates,
+        streak,
         enrollmentsCount: u.enrollments.length,
         enrollments: u.enrollments,
       };
@@ -1848,6 +1889,7 @@ await notificationService.createNotification({
   category: "COURSE",
   link: `/certificate/${updated.courseId}`,
 });
+
 ```js
 const notificationService = require("../services/notification.service");
 // ...
