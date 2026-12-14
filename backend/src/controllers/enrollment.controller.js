@@ -369,7 +369,29 @@ exports.syncProgress = async (req, res, next) => {
       });
     }
 
-    // Recalculate progress
+    // Record daily learning activity for streak tracking
+    if (
+      lastWatchedLessonId || (completedLessonIds && completedLessonIds.length > 0)) {
+        const activityDate = new Date();
+        activityDate.setHours(0, 0, 0, 0);
+
+        await
+      prisma.learningActivity.upsert({
+          where: {
+             userId_activityDate: {
+                userId,
+                activityDate,
+             },
+          };
+          upadte: {},
+          create: {
+            userId,
+            activityDate,
+          },
+        });
+  }
+  
+      // Recalculate progress
     const totalLessons = enrollment.course.lessons.length;
     let newProgress = 0;
     if (totalLessons > 0) {
